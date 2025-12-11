@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Vaultify - Secure Cloud Storage for Modern Teams{% endblock %}
+{% block description %}Experience the future of cloud storage with Vaultify. Secure file storage, instant sharing, and seamless collaboration with enterprise-grade encryption and beautiful dark mode interface.{% endblock %}
+{% block og_title %}Vaultify - Your Secure Cloud Storage Solution{% endblock %}
+{% block og_description %}Store, manage, and share your files securely with Vaultify. Free storage, enterprise encryption, and beautiful dark mode design.{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center px-6">
+    <!-- Hero Section -->
+    <section class="relative max-w-4xl text-center space-y-12 py-20">
+        <div class="space-y-8">
+            <h1 class="text-6xl lg:text-7xl xl:text-8xl font-black leading-tight tracking-tight">
+                <span class="block text-white uppercase mb-4">Vaultify</span>
+                <span class="block text-white uppercase" style="letter-spacing: 0.2em;">Secure Cloud Storage</span>
+            </h1>
+            
+            <div class="max-w-2xl mx-auto space-y-6">
+                <p class="text-gray-300 text-lg leading-relaxed">
+                    Experience enterprise-grade cloud storage with military-level encryption. Store, share, and access your files securely from anywhere with Vaultify's beautifully designed dark mode interface.
+                </p>
+                
+                <div class="flex items-center justify-center gap-3 pt-4">
+                    <div class="w-2 h-2 rounded-full bg-white/60"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/60"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/40"></div>
+                    <div class="w-2 h-2 rounded-full bg-white/40"></div>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap justify-center gap-6 pt-8">
+                <a href="{{ url_for('auth.register') }}" class="px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg text-white font-semibold hover:bg-white/20 transition-all duration-300 text-sm uppercase tracking-wider">
+                    Get Started
+                </a>
+                <a href="{{ url_for('auth.login') }}" class="px-8 py-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-lg text-white font-semibold hover:bg-white/10 transition-all duration-300 text-sm uppercase tracking-wider">
+                    Sign In
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+
+{% endblock %}

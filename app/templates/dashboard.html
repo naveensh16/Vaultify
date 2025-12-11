@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Vaultify{% endblock %}
+{% block description %}Manage your files securely with Vaultify dashboard. Upload, download, and organize your documents with ease.{% endblock %}
+
+{% block content %}
+<div class="mb-16">
+    <div class="text-center space-y-4">
+        <h1 class="text-6xl lg:text-7xl font-black text-white uppercase tracking-tight">Dashboard</h1>
+        <p class="text-gray-400 text-lg">Welcome back, <span class="text-white font-semibold">{{ current_user.username }}</span></p>
+    </div>
+</div>
+
+<!-- Stats Overview -->
+<div class="grid md:grid-cols-3 gap-6 mb-16 max-w-5xl mx-auto">
+    <div class="glass-panel rounded-2xl p-8 text-center hover:bg-white/5 transition-all duration-300">
+        <div class="text-5xl font-black text-white mb-2">{{ file_count }}</div>
+        <div class="text-gray-400 text-sm uppercase tracking-wider">Total Files</div>
+    </div>
+    
+    <div class="glass-panel rounded-2xl p-8 text-center hover:bg-white/5 transition-all duration-300">
+        <div class="text-5xl font-black text-white mb-2">{{ total_storage }}</div>
+        <div class="text-gray-400 text-sm uppercase tracking-wider">Storage Used</div>
+    </div>
+    
+    <div class="glass-panel rounded-2xl p-8 text-center hover:bg-white/5 transition-all duration-300">
+        <div class="text-5xl font-black text-white mb-2">Active</div>
+        <div class="text-gray-400 text-sm uppercase tracking-wider">Status</div>
+    </div>
+</div>
+
+<!-- Upload Section -->
+<div class="glass-panel rounded-2xl p-10 mb-16 max-w-3xl mx-auto">
+    <h2 class="text-2xl font-bold text-white mb-6 text-center uppercase tracking-wider">Upload File</h2>
+    
+    <form method="POST" action="{{ url_for('files.upload') }}" enctype="multipart/form-data" id="uploadForm">
+        <div class="space-y-4">
+            <div class="relative border-2 border-dashed border-white/20 rounded-xl p-12 bg-white/5 hover:border-white/30 transition-all duration-300 group">
+                <input type="file" name="file" required class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10" id="fileInput">
+                <div class="text-center pointer-events-none" id="uploadText">
+                    <i class="fas fa-cloud-upload-alt text-5xl text-white/60 mb-4"></i>
+                    <p class="text-white/80 mb-2">Click to browse or drag and drop</p>
+                    <p class="text-gray-500 text-sm">Max size: 10MB</p>
+                </div>
+                <div class="text-center pointer-events-none hidden" id="fileSelected">
+                    <i class="fas fa-file-alt text-5xl text-blue-400 mb-4"></i>
+                    <p class="text-white/80 mb-2" id="fileName"></p>
+                    <p class="text-gray-500 text-sm" id="fileSize"></p>
+                </div>
+            </div>
+            <button type="submit" class="w-full bg-white/10 border border-white/20 text-white py-4 rounded-xl font-semibold hover:bg-white/20 transition-all duration-300 uppercase tracking-wider text-sm" id="uploadBtn">
+                Upload File
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.getElementById('fileInput').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            document.getElementById('uploadText').classList.add('hidden');
+            document.getElementById('fileSelected').classList.remove('hidden');
+            document.getElementById('fileName').textContent = file.name;
+            
+            const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+            document.getElementById('fileSize').textContent = `Size: ${sizeMB} MB`;
+            
+            if (file.size > 10 * 1024 * 1024) {
+                document.getElementById('fileSize').classList.add('text-red-400');
+                document.getElementById('fileSize').textContent += ' (Too large!)';
+            }
+        }
+    });
+    
+    document.getElementById('uploadForm').addEventListener('submit', function(e) {
+        const btn = document.getElementById('uploadBtn');
+        btn.disabled = true;
+        btn.textContent = 'Uploading...';
+        btn.classList.add('opacity-50', 'cursor-not-allowed');
+    });
+</script>
+
+<!-- Files Table -->
+<div class="glass-panel rounded-2xl overflow-hidden max-w-6xl mx-auto">
+    <div class="px-8 py-6 border-b border-white/10">
+        <h2 class="text-2xl font-bold text-white text-center uppercase tracking-wider">Your Files</h2>
+    </div>
+    
+    {% if files %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b border-white/10">
+                        <th class="px-8 py-5 text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">File Name</th>
+                        <th class="px-8 py-5 text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">Size</th>
+                        <th class="px-8 py-5 text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">Date</th>
+                        <th class="px-8 py-5 text-left text-gray-400 font-semibold uppercase tracking-wider text-xs">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for file in files %}
+                    <tr class="border-b border-white/5 hover:bg-white/5 transition-all duration-200">
+                        <td class="px-8 py-5">
+                            <span class="text-white font-medium">{{ file.original_filename }}</span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="text-gray-400">{{ file.get_size_formatted() }}</span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <span class="text-gray-400">{{ file.upload_date.strftime('%Y-%m-%d') }}</span>
+                        </td>
+                        <td class="px-8 py-5">
+                            <div class="flex items-center space-x-2">
+                                <a href="{{ url_for('files.download', file_id=file.id) }}" class="px-4 py-2 bg-white/10 border border-white/20 text-white rounded-lg hover:bg-white/20 transition-all duration-300 text-sm">
+                                    Download
+                                </a>
+                                <form method="POST" action="{{ url_for('files.delete', file_id=file.id) }}" class="inline">
+                                    <button type="submit" class="px-4 py-2 bg-red-500/20 border border-red-500/30 text-red-300 rounded-lg hover:bg-red-500/30 transition-all duration-300 text-sm" onclick="return confirm('Are you sure?')">
+                                        Delete
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="text-center py-16">
+            <i class="fas fa-inbox text-gray-600 text-5xl mb-4"></i>
+            <h3 class="text-white text-xl font-semibold mb-2">No Files Yet</h3>
+            <p class="text-gray-400">Upload your first file to get started</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

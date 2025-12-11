@@ -1,0 +1,13 @@
+# Vaultify - Robots.txt
+User-agent: *
+Allow: /
+Allow: /static/
+
+Disallow: /dashboard
+Disallow: /upload
+Disallow: /download/
+Disallow: /delete/
+Disallow: /logout
+
+# Sitemap location
+Sitemap: /sitemap.xml
